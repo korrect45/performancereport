@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korrect Logistics - General Performance Portal</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --background: #021222;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            
+            /* Dark Theme Mode Variables */
+            --dark-preview-bg: #0f172a;
+            --dark-preview-border: #1e293b;
+            --dark-preview-text: #f8fafc;
+            --dark-preview-muted: #94a3b8;
+            --dark-preview-section: #1e293b;
+            --dark-preview-box: #1e293b;
+            --dark-preview-title: #ffffff;
+            --dark-preview-sechead: var(--warning);
+
+            /* Light Theme Mode Variables */
+            --light-preview-bg: #ffffff;
+            --light-preview-border: #e2e8f0;
+            --light-preview-text: #1e293b;
+            --light-preview-muted: #64748b;
+            --light-preview-section: #f8fafc;
+            --light-preview-box: #eff6ff;
+            --light-preview-title: var(--primary);
+            --light-preview-sechead: var(--primary);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Responsive Non-Overflow Header */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.25rem 2rem;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .logo-container img {
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .logo-container h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* Clean Scrollable/Responsive Navigation Links */
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            max-width: 100%;
+            padding-bottom: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        nav a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Main Workspace Structure */
+        .workspace {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        @media (min-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1.1fr 0.9fr;
+            }
+        }
+
+        /* Section Cards */
+        .panel-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Form Subsections */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .subsection-divider {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--secondary);
+            margin: 1.5rem 0 1rem 0;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        /* LIVE PREVIEW REPORT COMPONENT */
+        .preview-sticky {
+            position: sticky;
+            top: 6rem;
+        }
+
+        .report-sheet {
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        /* Dark Theme Layout Mapping */
+        .report-sheet.dark-theme {
+            background: var(--dark-preview-bg);
+            border: 1px solid var(--dark-preview-border);
+            color: var(--dark-preview-text);
+        }
+        .report-sheet.dark-theme .report-header h2 { color: #ffffff; }
+        .report-sheet.dark-theme .report-meta { color: var(--dark-preview-muted); }
+        .report-sheet.dark-theme .report-meta span span { color: #ffffff !important; }
+        .report-sheet.dark-theme .report-table th { color: var(--dark-preview-muted); border-bottom: 1px solid #1e293b; }
+        .report-sheet.dark-theme .report-table td { border-bottom: 1px solid #1e293b; }
+        .report-sheet.dark-theme .report-table td.val { color: #ffffff; }
+        .report-sheet.dark-theme .table-section-head { background-color: var(--dark-preview-section); color: var(--dark-preview-sechead); }
+        .report-sheet.dark-theme .live-score-badge { background-color: var(--dark-preview-box); border-left: 4px solid var(--secondary); }
+        .report-sheet.dark-theme .live-score-label { color: var(--dark-preview-muted); }
+        .report-sheet.dark-theme .remarks-output-box { background: var(--dark-preview-box); border: 1px solid #334155; color: #cbd5e1; }
+        .report-sheet.dark-theme #lblRemarksTitle { color: var(--dark-preview-muted); }
+
+        /* Light Theme Layout Mapping */
+        .report-sheet.light-theme {
+            background: var(--light-preview-bg);
+            border: 1px solid var(--light-preview-border);
+            color: var(--light-preview-text);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+        .report-sheet.light-theme .report-header h2 { color: var(--primary); }
+        .report-sheet.light-theme .report-meta { color: var(--light-preview-muted); }
+        .report-sheet.light-theme .report-meta span span { color: var(--primary) !important; }
+        .report-sheet.light-theme .report-table th { color: var(--light-preview-muted); border-bottom: 1px solid #e2e8f0; }
+        .report-sheet.light-theme .report-table td { border-bottom: 1px solid #e2e8f0; }
+        .report-sheet.light-theme .report-table td.val { color: var(--primary); }
+        .report-sheet.light-theme .table-section-head { background-color: var(--light-preview-section); color: var(--light-preview-sechead); }
+        .report-sheet.light-theme .live-score-badge { background-color: var(--light-preview-box); border-left: 4px solid var(--secondary); }
+        .report-sheet.light-theme .live-score-label { color: var(--text-light); }
+        .report-sheet.light-theme .remarks-output-box { background: #fafafa; border: 1px solid #e2e8f0; color: #475569; }
+        .report-sheet.light-theme #lblRemarksTitle { color: var(--text-light); }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Report Table Base Layout */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-table th, .report-table td {
+            padding: 0.6rem 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-table th {
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .report-table td.val {
+            text-align: right;
+            font-weight: 700;
+        }
+
+        .table-section-head {
+            font-weight: 700;
+            padding: 0.4rem 0.5rem !important;
+            font-size: 0.85rem !important;
+            border-radius: 4px;
+        }
+
+        /* Dynamic Badge Base layout */
+        .live-score-badge {
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .live-score-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .live-score-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .remarks-output-box {
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-style: italic;
+            min-height: 60px;
+        }
+
+        /* Action Panel Buttons Layout */
+        .action-tray {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-text { background-color: #cbd5e1; color: var(--primary); }
+        .btn-text:hover { background-color: #94a3b8; }
+        .btn-pdf { background-color: var(--secondary); color: white; }
+        .btn-pdf:hover { background-color: #1d4ed8; }
+
+        /* Footer Positioning Setup (Changed from fixed to layout-driven flow bottom) */
+        footer {
+            background-color: var(--primary);
+            color: #64748b;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-top: 1px solid #1e293b;
+            width: 100%;
+        }
+
+        /* Responsive Adjustments for Mobile Viewports */
+        @media (max-width: 480px) {
+            header {
+                justify-content: center;
+                text-align: center;
+                padding: 1rem;
+            }
+            nav {
+                justify-content: flex-start;
+                padding: 0.25rem 0;
+            }
+            .panel-card {
+                padding: 1.25rem;
+            }
+            .report-sheet {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Printing optimizations */
+        @media print {
+            body { background: white; }
+            header, .panel-card:nth-child(1), .action-tray, footer { display: none !important; }
+            .workspace { grid-template-columns: 1fr; margin: 0; padding: 0; }
+            .preview-sticky { position: static; }
+            .report-sheet { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Executive Bar Layout -->
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="Korrect Logistics" onerror="this.style.display='none';">
+            <h1>KORRECT LOGISTICS</h1>
+        </div>
+        <nav>
+            <a href="rider.html">Riders</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="yearly.html">Yearly Report</a>
+        </nav>
+    </header>
+
+    <div class="workspace">
+        
+        <!-- LEFT PANEL: Entry Input Fields Ledger -->
+        <div class="panel-card">
+            <div class="section-title">📊 Daily/Monthly Performance Report</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reportDate">Target Operating Statement Date</label>
+                    <input type="date" id="reportDate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="themeSelector">Report Viewer Background Mode</label>
+                    <select id="themeSelector" class="form-control" style="font-weight: 600;">
+                        <option value="dark-theme">Classic Dark Background</option>
+                        <option value="light-theme">Clean Light Background</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Operations Data Ingestion Segment -->
+            <div class="subsection-divider">Operational Throughput Metrics</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Assigned Orders</label>
+                    <input type="number" id="ordersAssigned" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Deliveries Completed</label>
+                    <input type="number" id="deliveriesCompleted" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Failed Deliveries</label>
+                    <input type="number" id="failedDelivery" class="form-control" min="0" value="0">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Pending Deliveries</label>
+                    <input type="number" id="pendingDeliveries" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Customer Complaints</label>
+                    <input type="number" id="customerComplaints" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Issues Resolved</label>
+                    <input type="number" id="issuesResolved" class="form-control" min="0" value="0">
+                </div>
+            </div>
+
+            <!-- Cost Line-Items Data Ingestion Segment -->
+            <div class="subsection-divider">Variable & Operating Expense Items</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fuel Expense (₦)</label>
+                    <input type="number" id="fuelExpense" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Other Variable Cost (₦)</label>
+                    <input type="number" id="otherVariableCost" class="form-control" min="0" value="0">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cost of Waybill (₦)</label>
+                    <input type="number" id="costOfWaybill" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Fixed Capital Overhead (₦)</label>
+                    <input type="number" id="fixedCost" class="form-control" min="0" value="0">
+                </div>
+            </div>
+
+            <!-- Revenue Stream Data Ingestion Segment -->
+            <div class="subsection-divider">Gross Revenue Generation Streams</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Waybill Revenue (₦)</label>
+                    <input type="number" id="incomeWaybill" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Internal Delivery (₦)</label>
+                    <input type="number" id="internalDelivery" class="form-control" min="0" value="0">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Asaba POD Inflow (₦)</label>
+                    <input type="number" id="asabaPod" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Other Locations POD (₦)</label>
+                    <input type="number" id="otherPod" class="form-control" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="subsection-divider">Qualitative Evaluation</div>
+            <div class="form-group">
+                <label for="remarks">Manager Remarks / Exceptions Narrative</label>
+                <textarea id="remarks" class="form-control" style="min-height: 80px; resize: vertical;" placeholder="Document constraints or unexpected operational delays here..."></textarea>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Live Dynamic Interactive Report Viewer -->
+        <div class="preview-sticky">
+            <div class="report-sheet dark-theme" id="reportPreviewContainer">
+                <div class="report-header">
+                    <h2>KORRECT LOGISTICS</h2>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--secondary); letter-spacing: 1px; margin-top: 0.25rem;">DAILY EXECUTIVE PERFORMANCE RECORD</div>
+                    <div class="report-meta">
+                        <span>Target Date: <span id="lblDate">-</span></span>
+                        <span>Benchmark Target: <span style="color: var(--accent)">100%</span></span>
+                    </div>
+                </div>
+
+                <!-- Strategic Net Earnings Badge -->
+                <div class="live-score-badge">
+                    <span class="live-score-label">NET INCOME GENERATED</span>
+                    <span class="live-score-value" id="lblNetIncome">₦0.00</span>
+                </div>
+
+                <!-- Table Framework Grid Layout -->
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Performance KPIs & Measures</th>
+                            <th style="text-align: right;">Value / Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="table-section-head" colspan="2">Operations Performance Metrics</td></tr>
+                        <tr><td>Total Logistics Orders Assigned</td><td class="val" id="lblAssigned">0</td></tr>
+                        <tr><td>Completed Core Deliveries</td><td class="val" id="lblCompleted">0</td></tr>
+                        <tr><td>Unsuccessful / Failed Deliveries</td><td class="val" id="lblFailed">0</td></tr>
+                        <tr><td>In-Transit / Pending Deliveries</td><td class="val" id="lblPending">0</td></tr>
+                        <tr><td>Customer Complaints Logged</td><td class="val" id="lblComplaints">0</td></tr>
+                        <tr><td>System Level Issues Resolved</td><td class="val" id="lblResolved">0</td></tr>
+                        
+                        <tr><td style="font-weight: 600; color: var(--secondary);">Computed Delivery Rate</td><td class="val" id="lblDeliveryRate" style="color: var(--secondary);">0.00%</td></tr>
+                        <tr><td style="font-weight: 600; color: var(--accent);">Operational Success Rate</td><td class="val" id="lblSuccessRate" style="color: var(--accent);">0.00%</td></tr>
+                        <tr><td style="font-weight: 600; color: var(--warning);">Complaint Resolution Efficiency</td><td class="val" id="lblResolutionRate" style="color: var(--warning);">0.00%</td></tr>
+
+                        <tr><td class="table-section-head" colspan="2">Financial Value Framework</td></tr>
+                        <tr><td>Aggregated Fleet Running Cost</td><td class="val" id="lblRunningCost">₦0.00</td></tr>
+                        <tr><td>Total Costs Incurred (Inc. Fixed)</td><td class="val" id="lblTotalCost">₦0.00</td></tr>
+                        <tr><td>Gross Accumulated Income</td><td class="val" id="lblTotalIncome">₦0.00</td></tr>
+                        
+                        <tr><td class="table-section-head" colspan="2">Contribution & Volatility Diagnostics</td></tr>
+                        <tr><td>Operational Break-Even Ratio</td><td class="val" id="lblBERatio" style="color: #60a5fa;">0.0000</td></tr>
+                        <tr><td>Contribution Margin Ratio (CMR)</td><td class="val" id="lblCMRatio" style="color: #34d399;">0.0000</td></tr>
+                        <tr><td style="font-weight: 600; color: #f43f5e;">Required Revenue Break-Even Volume</td><td class="val" id="lblBEIncome" style="color: #f43f5e;">₦0.00</td></tr>
+                    </tbody>
+                </table>
+
+                <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem;" id="lblRemarksTitle">EXECUTIVE SUMMARY REMARKS</div>
+                <div class="remarks-output-box" id="lblRemarks">No operational remarks declared.</div>
+            </div>
+
+            <!-- Actions Row Control Deck Layout -->
+            <div class="action-tray">
+                <button class="btn btn-text" onclick="exportText()">📥 Raw Text Record</button>
+                <button class="btn btn-pdf" onclick="exportPDF()">📄 Download PDF Report</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 Korrect Logistics Performance Reporting Engine | Developed by Abraham Osahon, Internal Control & Audit Department. All rights reserved.
+    </footer>
+
+    <script>
+        // Set standard default calendar system input to immediate execution day
+        const dateInput = document.getElementById('reportDate');
+        dateInput.valueAsDate = new Date();
+        document.getElementById('lblDate').innerText = dateInput.value;
+
+        const themeSelector = document.getElementById('themeSelector');
+        const reportContainer = document.getElementById('reportPreviewContainer');
+        
+        // Dynamic Theme Switch Engine Handler
+        function updateThemeStyles() {
+            if (themeSelector.value === 'light-theme') {
+                reportContainer.classList.remove('dark-theme');
+                reportContainer.classList.add('light-theme');
+            } else {
+                reportContainer.classList.remove('light-theme');
+                reportContainer.classList.add('dark-theme');
+            }
+        }
+        themeSelector.addEventListener('change', updateThemeStyles);
+
+        // Monitor elements for automated cascading real-time updates
+        const activeFields = document.querySelectorAll('.form-control');
+        activeFields.forEach(element => {
+            element.addEventListener('input', runReportProcessor);
+        });
+
+        function runReportProcessor() {
+            // Read Operations Inputs
+            const assigned = parseFloat(document.getElementById('ordersAssigned').value) || 0;
+            const completed = parseFloat(document.getElementById('deliveriesCompleted').value) || 0;
+            const failed = parseFloat(document.getElementById('failedDelivery').value) || 0;
+            const pending = parseFloat(document.getElementById('pendingDeliveries').value) || 0;
+            const complaints = parseFloat(document.getElementById('customerComplaints').value) || 0;
+            const resolved = parseFloat(document.getElementById('issuesResolved').value) || 0;
+
+            // Bind metrics data directly to view layer layout elements
+            document.getElementById('lblAssigned').innerText = assigned;
+            document.getElementById('lblCompleted').innerText = completed;
+            document.getElementById('lblFailed').innerText = failed;
+            document.getElementById('lblPending').innerText = pending;
+            document.getElementById('lblComplaints').innerText = complaints;
+            document.getElementById('lblResolved').innerText = resolved;
+            document.getElementById('lblDate').innerText = dateInput.value;
+            document.getElementById('lblRemarks').innerText = document.getElementById('remarks').value || 'No operational remarks declared.';
+
+            // Arithmetic Operational Formulas Processing
+            let deliveryRate = assigned > 0 ? ((completed + failed) / assigned) * 100 : 0;
+            let successRate = (completed + failed) > 0 ? (completed / (completed + failed)) * 100 : 0;
+            let resolutionRate = complaints > 0 ? (resolved / complaints) * 100 : 0;
+
+            document.getElementById('lblDeliveryRate').innerText = deliveryRate.toFixed(2) + '%';
+            document.getElementById('lblSuccessRate').innerText = successRate.toFixed(2) + '%';
+            document.getElementById('lblResolutionRate').innerText = resolutionRate.toFixed(2) + '%';
+
+            // Expense Frame Parameters Ingestion
+            const fuel = parseFloat(document.getElementById('fuelExpense').value) || 0;
+            const otherVar = parseFloat(document.getElementById('otherVariableCost').value) || 0;
+            const waybillCost = parseFloat(document.getElementById('costOfWaybill').value) || 0;
+            const fixedCost = parseFloat(document.getElementById('fixedCost').value) || 0;
+
+            // Revenue Streams Processing Parameters Ingestion
+            const incWaybill = parseFloat(document.getElementById('incomeWaybill').value) || 0;
+            const internalDel = parseFloat(document.getElementById('internalDelivery').value) || 0;
+            const asabaPod = parseFloat(document.getElementById('asabaPod').value) || 0;
+            const otherPod = parseFloat(document.getElementById('otherPod').value) || 0;
+
+            // Mathematical Financial Value Structural Formulas
+            const runningCost = fuel + otherVar + waybillCost;
+            const totalCost = runningCost + fixedCost;
+            const totalIncome = incWaybill + internalDel + asabaPod + otherPod;
+            const netIncome = totalIncome - totalCost;
+
+            let breakEvenRatio = totalIncome > 0 ? (runningCost / totalIncome) : 0;
+            let contributionMarginRatio = 1 - breakEvenRatio;
+            let breakEvenIncome = contributionMarginRatio > 0 ? (fixedCost / contributionMarginRatio) : 0;
+
+            // Professional Number Formatting Architecture Engine
+            const fmt = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 2 });
+
+            document.getElementById('lblRunningCost').innerText = fmt.format(runningCost);
+            document.getElementById('lblTotalCost').innerText = fmt.format(totalCost);
+            document.getElementById('lblTotalIncome').innerText = fmt.format(totalIncome);
+            
+            const netBadge = document.getElementById('lblNetIncome');
+            netBadge.innerText = fmt.format(netIncome);
+            
+            // Contextual coloration updates for net accounting positions 
+            if(netIncome < 0) {
+                netBadge.style.color = 'var(--danger)';
+            } else {
+                netBadge.style.color = 'var(--accent)';
+            }
+
+            document.getElementById('lblBERatio').innerText = breakEvenRatio.toFixed(4);
+            document.getElementById('lblCMRatio').innerText = contributionMarginRatio.toFixed(4);
+            document.getElementById('lblBEIncome').innerText = fmt.format(breakEvenIncome);
+        }
+
+        // Fire initializations
+        runReportProcessor();
+        updateThemeStyles();
+
+        function exportText() {
+            const date = dateInput.value;
+            let txt = `KORRECT LOGISTICS PERFORMANCE DISPATCH - STATEMENT DATE: ${date}\n`;
+            txt += `========================================================================\n\n`;
+            txt += `[OPERATIONAL LOGISTICS RATIO DISPATCH]\n`;
+            txt += `- Core Success Rate Metric: ${document.getElementById('lblSuccessRate').innerText}\n`;
+            txt += `- Gross System Delivery Rate: ${document.getElementById('lblDeliveryRate').innerText}\n`;
+            txt += `- Resolution Processing Rate: ${document.getElementById('lblResolutionRate').innerText}\n\n`;
+            txt += `[FINANCIAL PROFITABILITY ANALYSIS]\n`;
+            txt += `- Total Incurred Running Cost: ${document.getElementById('lblRunningCost').innerText}\n`;
+            txt += `- Total Combined Cost (Inc Fixed Overhead): ${document.getElementById('lblTotalCost').innerText}\n`;
+            txt += `- Gross Consolidated Operating Revenues: ${document.getElementById('lblTotalIncome').innerText}\n`;
+            txt += `** NET REALIZED PROFIT / LOSS: ${document.getElementById('lblNetIncome').innerText} **\n\n`;
+            txt += `[BREAK-EVEN STRUCTURE DIAGNOSTICS]\n`;
+            txt += `- Break-Even Running Cost Margin Ratio: ${document.getElementById('lblBERatio').innerText}\n`;
+            txt += `- Contribution Margin Ratio (CMR): ${document.getElementById('lblCMRatio').innerText}\n`;
+            txt += `- Required Target Revenue Volume to Break-Even: ${document.getElementById('lblBEIncome').innerText}\n\n`;
+            txt += `[QUALITATIVE OPERATIONAL OBSERVATIONS]\n`;
+            txt += `${document.getElementById('remarks').value || 'No exceptional remarks logged.'}\n`;
+
+            const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+            const temporaryAnchor = document.createElement('a');
+            temporaryAnchor.href = URL.createObjectURL(blob);
+            temporaryAnchor.download = `Korrect_Logistics_Performance_Report_${date}.txt`;
+            temporaryAnchor.click();
+        }
+
+        function exportPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

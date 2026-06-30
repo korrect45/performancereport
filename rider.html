@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korrect Logistics - Performance Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Smooth transition when switching themes */
+        body, header, div, input, table, tr, td, th, button, p, h1, h2, span, footer {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Print Override Rules to prevent browser freezes and force colors */
+        @media print {
+            body {
+                background: transparent !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* Hide everything except the report canvas */
+            body > *:not(main), 
+            main > *:not(.lg\:col-span-2),
+            .flex.justify-end.space-x-3 {
+                display: none !important;
+            }
+            main {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .lg\:col-span-2 {
+                width: 100% !important;
+            }
+            #reportCanvas {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body id="bodyTheme" class="bg-slate-900 font-sans text-slate-100 flex flex-col min-h-screen dark-theme">
+
+    <header id="headerTheme" class="bg-slate-950 shadow-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="logo.png" alt="Korrect Logistics Logo" class="h-10 w-auto object-contain fallback-logo" onerror="this.style.display='none'; document.getElementById('logo-text').classList.remove('hidden')">
+                <span id="logo-text" class="text-xl font-bold tracking-tight text-blue-400 hidden">KORRECT LOGISTICS</span>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <button onclick="toggleTheme()" id="themeBtn" class="inline-flex items-center space-x-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer">
+                    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 17.657l.707.707M6.343 5.657l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <span id="themeText">Light Mode</span>
+                </button>
+
+                <a href="index.html" id="backLink" class="inline-flex items-center space-x-1 text-sm font-medium text-slate-400 hover:text-blue-400 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Back to Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div id="formPanel" class="lg:col-span-1 bg-slate-950 rounded-2xl shadow-xl border border-slate-800 p-6 h-fit">
+            <h2 id="formTitle" class="text-lg font-bold text-white mb-5 flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span>Daily Metrics Input</span>
+            </h2>
+            
+            <form id="metricsForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Date</label>
+                    <input type="date" id="reportDate" required class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all form-input">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Orders Assigned</label>
+                        <input type="number" id="ordersAssigned" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Deliveries Completed</label>
+                        <input type="number" id="deliveriesCompleted" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Failed Deliveries</label>
+                        <input type="number" id="failedDeliveries" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Pending Deliveries</label>
+                        <input type="number" id="pendingDeliveries" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Customer Complaints</label>
+                        <input type="number" id="customerComplaints" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label">Issues Resolved</label>
+                        <input type="number" id="issuesResolved" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input">
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="lg:col-span-2 flex flex-col space-y-4">
+            
+            <div class="flex justify-end space-x-3">
+                <button onclick="exportAsText()" id="btnTxt" class="inline-flex items-center space-x-2 px-4 py-2 bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 rounded-lg shadow-sm hover:bg-slate-700 transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" id="txtIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Download TXT</span>
+                </button>
+                <button onclick="exportAsPDF()" class="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 text-sm font-medium text-white rounded-lg shadow-sm hover:bg-blue-500 transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Export PDF</span>
+                </button>
+            </div>
+
+            <div id="reportCanvas" class="bg-slate-950 rounded-2xl shadow-xl border border-slate-800 p-8 space-y-6">
+                
+                <div id="canvasHeader" class="flex justify-between items-start border-b border-slate-800 pb-6">
+                    <div>
+                        <h1 id="canvasTitle" class="text-2xl font-black text-white tracking-tight">GENERAL PERFORMANCE REPORT</h1>
+                        <p id="canvasSubtitle" class="text-sm font-bold text-blue-400 uppercase tracking-wide mt-0.5">Korrect Logistics Operations</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider label-muted">Report Date</p>
+                        <p id="displayDate" class="text-lg font-bold text-slate-200 mt-0.5 val-text">-- / -- / ----</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div id="cardCyan" class="bg-slate-900 border-l-4 border-cyan-500 p-4 rounded-xl shadow-inner">
+                        <p class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Daily Delivery Rate</p>
+                        <div class="flex items-baseline space-x-2 mt-1">
+                            <span id="displayDeliveryRate" class="text-3xl font-extrabold text-white val-text">0.0%</span>
+                            <span class="text-xs font-medium text-slate-500 label-muted">vs 100% BM</span>
+                        </div>
+                    </div>
+                    <div id="cardEmerald" class="bg-slate-900 border-l-4 border-emerald-500 p-4 rounded-xl shadow-inner">
+                        <p class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Operations Success Rate</p>
+                        <div class="flex items-baseline space-x-2 mt-1">
+                            <span id="displaySuccessRate" class="text-3xl font-extrabold text-white val-text">0.0%</span>
+                            <span class="text-xs font-medium text-slate-500 label-muted">vs 100% BM</span>
+                        </div>
+                    </div>
+                    <div id="cardPurple" class="bg-slate-900 border-l-4 border-purple-500 p-4 rounded-xl shadow-inner">
+                        <p class="text-xs font-bold text-purple-400 uppercase tracking-wider">Complaint Resolution</p>
+                        <div class="flex items-baseline space-x-2 mt-1">
+                            <span id="displayResolutionRate" class="text-3xl font-extrabold text-white val-text">0.0%</span>
+                            <span class="text-xs font-medium text-slate-500 label-muted">Target: 100%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tableWrapper" class="overflow-hidden border border-slate-800 rounded-xl">
+                    <table class="min-w-full divide-y divide-slate-800" id="metricsTable">
+                        <thead id="tableHead" class="bg-slate-900">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider th-text">Performance Metric</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-400 uppercase tracking-wider th-text">Benchmark</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-bold text-slate-400 uppercase tracking-wider th-text">Actual Value</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-sm font-medium text-slate-300" id="tableBody">
+                            <tr class="row-even transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                    <span class="row-label">Total Orders Assigned</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-slate-600 center-dash">-</td>
+                                <td id="valOrders" class="px-6 py-3.5 text-right font-bold text-white val-bold-text">0</td>
+                            </tr>
+                            <tr class="row-odd transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span class="row-label">Deliveries Completed</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-slate-600 center-dash">-</td>
+                                <td id="valCompleted" class="px-6 py-3.5 text-right text-emerald-400 font-bold target-green">0</td>
+                            </tr>
+                            <tr class="row-even transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                    <span class="row-label">Failed Deliveries</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-slate-600 center-dash">-</td>
+                                <td id="valFailed" class="px-6 py-3.5 text-right text-rose-400 font-bold target-red">0</td>
+                            </tr>
+                            <tr class="row-odd transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    <span class="row-label">Pending Deliveries</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-slate-600 center-dash">-</td>
+                                <td id="valPending" class="px-6 py-3.5 text-right text-amber-400 font-bold target-amber">0</td>
+                            </tr>
+                            <tr class="row-even transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                    <span class="row-label">Customer Complaints Filed</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-slate-600 center-dash">-</td>
+                                <td id="valComplaints" class="px-6 py-3.5 text-right text-orange-400 font-bold target-orange">0</td>
+                            </tr>
+                            <tr class="row-odd transition-colors">
+                                <td class="px-6 py-3.5 flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                    <span class="row-label">Customer Issues Resolved</span>
+                                </td>
+                                <td class="px-6 py-3.5 text-center text-purple-400 font-semibold target-purple-bm">100%</td>
+                                <td id="valResolved" class="px-6 py-3.5 text-right text-purple-400 font-bold target-purple">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer id="footerTheme" class="bg-slate-950 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xm font-medium text-slate-500 space-y-2 sm:space-y-0">
+            <div>&copy; 2026 Korrect Logistics| Developed by Abraham Osahon | Internal Control & Audit Department. All rights reserved.</div>
+            <div class="flex space-x-4">
+                <span>Internal Operations Portal</span>
+                <span>v1.2.0</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('reportDate').valueAsDate = new Date();
+
+        const inputs = {
+            dateElement: document.getElementById('reportDate'),
+            orders: document.getElementById('ordersAssigned'),
+            completed: document.getElementById('deliveriesCompleted'),
+            failed: document.getElementById('failedDeliveries'),
+            pending: document.getElementById('pendingDeliveries'),
+            complaints: document.getElementById('customerComplaints'),
+            resolved: document.getElementById('issuesResolved')
+        };
+
+        const outputs = {
+            date: document.getElementById('displayDate'),
+            deliveryRate: document.getElementById('displayDeliveryRate'),
+            successRate: document.getElementById('displaySuccessRate'),
+            resolutionRate: document.getElementById('displayResolutionRate'),
+            valOrders: document.getElementById('valOrders'),
+            valCompleted: document.getElementById('valCompleted'),
+            valFailed: document.getElementById('valFailed'),
+            valPending: document.getElementById('valPending'),
+            valComplaints: document.getElementById('valComplaints'),
+            valResolved: document.getElementById('valResolved')
+        };
+
+        function calculateMetrics() {
+            const d = inputs.dateElement.value;
+            const orders = parseInt(inputs.orders.value) || 0;
+            const completed = parseInt(inputs.completed.value) || 0;
+            const failed = parseInt(inputs.failed.value) || 0;
+            const pending = parseInt(inputs.pending.value) || 0;
+            const complaints = parseInt(inputs.complaints.value) || 0;
+            const resolved = parseInt(inputs.resolved.value) || 0;
+
+            if(d) {
+                const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+                outputs.date.innerText = new Date(d).toLocaleDateString('en-US', dateOptions);
+            } else {
+                outputs.date.innerText = "-- / -- / ----";
+            }
+
+            outputs.valOrders.innerText = orders.toLocaleString();
+            outputs.valCompleted.innerText = completed.toLocaleString();
+            outputs.valFailed.innerText = failed.toLocaleString();
+            outputs.valPending.innerText = pending.toLocaleString();
+            outputs.valComplaints.innerText = complaints.toLocaleString();
+            outputs.valResolved.innerText = resolved.toLocaleString();
+
+            let deliveryRate = 0;
+            if (orders > 0) {
+                deliveryRate = ((completed + failed) / orders) * 100;
+            }
+            outputs.deliveryRate.innerText = `${deliveryRate.toFixed(1)}%`;
+
+            let successRate = 0;
+            const totalClosedOut = completed + failed;
+            if (totalClosedOut > 0) {
+                successRate = (completed / totalClosedOut) * 100;
+            }
+            outputs.successRate.innerText = `${successRate.toFixed(1)}%`;
+
+            let resolutionRate = 0;
+            if (complaints > 0) {
+                resolutionRate = (resolved / complaints) * 100;
+            } else if (complaints === 0 && resolved === 0) {
+                resolutionRate = 100;
+            }
+            outputs.resolutionRate.innerText = `${resolutionRate.toFixed(1)}%`;
+        }
+
+        Object.values(inputs).forEach(element => {
+            element.addEventListener('input', calculateMetrics);
+        });
+
+        calculateMetrics();
+
+        // Theme Toggle Functionality 
+        let currentTheme = 'dark';
+
+        function toggleTheme() {
+            const body = document.getElementById('bodyTheme');
+            const header = document.getElementById('headerTheme');
+            const footer = document.getElementById('footerTheme');
+            const formPanel = document.getElementById('formPanel');
+            const formTitle = document.getElementById('formTitle');
+            const reportCanvas = document.getElementById('reportCanvas');
+            const canvasHeader = document.getElementById('canvasHeader');
+            const canvasTitle = document.getElementById('canvasTitle');
+            const tableWrapper = document.getElementById('tableWrapper');
+            const metricsTable = document.getElementById('metricsTable');
+            const tableHead = document.getElementById('tableHead');
+            const logoText = document.getElementById('logo-text');
+            const backLink = document.getElementById('backLink');
+            const btnTxt = document.getElementById('btnTxt');
+            const txtIcon = document.getElementById('txtIcon');
+            
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            const themeText = document.getElementById('themeText');
+
+            const formLabels = document.querySelectorAll('.form-label');
+            const formInputs = document.querySelectorAll('.form-input');
+            const cardCyan = document.getElementById('cardCyan');
+            const cardEmerald = document.getElementById('cardEmerald');
+            const cardPurple = document.getElementById('cardPurple');
+            const valTexts = document.querySelectorAll('.val-text');
+            const labelMuted = document.querySelectorAll('.label-muted');
+            const thTexts = document.querySelectorAll('.th-text');
+            const rowLabels = document.querySelectorAll('.row-label');
+            const centerDashes = document.querySelectorAll('.center-dash');
+            
+            const rowsEven = document.querySelectorAll('.row-even');
+            const rowsOdd = document.querySelectorAll('.row-odd');
+
+            if (currentTheme === 'dark') {
+                currentTheme = 'light';
+                body.className = "bg-slate-100 font-sans text-slate-800 flex flex-col min-h-screen light-theme";
+                header.className = "bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50";
+                footer.className = "bg-white border-t border-slate-200 mt-auto";
+                formPanel.className = "lg:col-span-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-fit";
+                formTitle.className = "text-lg font-bold text-slate-900 mb-5 flex items-center space-x-2";
+                reportCanvas.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6";
+                canvasHeader.className = "flex justify-between items-start border-b border-slate-100 pb-6";
+                canvasTitle.className = "text-2xl font-black text-slate-900 tracking-tight";
+                tableWrapper.className = "overflow-hidden border border-slate-200 rounded-xl";
+                metricsTable.className = "min-w-full divide-y divide-slate-200";
+                tableHead.className = "bg-slate-50";
+                logoText.className = "text-xl font-bold tracking-tight text-blue-600 hidden";
+                backLink.className = "inline-flex items-center space-x-1 text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors duration-200";
+                btnTxt.className = "inline-flex items-center space-x-2 px-4 py-2 bg-white border border-slate-200 text-sm font-medium text-slate-700 rounded-lg shadow-sm hover:bg-slate-50 transition-colors cursor-pointer";
+                txtIcon.className = "h-4 w-4 text-slate-500";
+
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                themeText.innerText = "Dark Mode";
+                themeBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer";
+
+                formLabels.forEach(el => el.className = "block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 form-label");
+                formInputs.forEach(el => el.className = "w-full bg-white border border-slate-200 text-slate-900 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input");
+
+                cardCyan.className = "bg-cyan-50/40 border-l-4 border-cyan-500 p-4 rounded-xl shadow-sm";
+                cardEmerald.className = "bg-emerald-50/40 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm";
+                cardPurple.className = "bg-purple-50/40 border-l-4 border-purple-500 p-4 rounded-xl shadow-sm";
+                
+                valTexts.forEach(el => el.classList.replace('text-white', 'text-slate-900'));
+                labelMuted.forEach(el => el.classList.replace('text-slate-500', 'text-slate-400'));
+                thTexts.forEach(el => el.className = "px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider th-text");
+                rowLabels.forEach(el => el.className = "text-slate-700 font-medium row-label");
+                centerDashes.forEach(el => el.className = "px-6 py-3.5 text-center text-slate-400 center-dash");
+                
+                document.getElementById('valOrders').className = "px-6 py-3.5 text-right font-bold text-slate-900 val-bold-text";
+                document.getElementById('valCompleted').className = "px-6 py-3.5 text-right text-emerald-600 font-bold target-green";
+                document.getElementById('valFailed').className = "px-6 py-3.5 text-right text-rose-600 font-bold target-red";
+                document.getElementById('valPending').className = "px-6 py-3.5 text-right text-amber-600 font-bold target-amber";
+                document.getElementById('valComplaints').className = "px-6 py-3.5 text-right text-orange-600 font-bold target-orange";
+                document.getElementById('valResolved').className = "px-6 py-3.5 text-right text-purple-600 font-bold target-purple";
+
+                rowsEven.forEach(el => el.className = "bg-white divide-y divide-slate-200 row-even transition-colors hover:bg-slate-50");
+                rowsOdd.forEach(el => el.className = "bg-slate-50/50 divide-y divide-slate-200 row-odd transition-colors hover:bg-slate-50");
+
+            } else {
+                currentTheme = 'dark';
+                body.className = "bg-slate-900 font-sans text-slate-100 flex flex-col min-h-screen dark-theme";
+                header.className = "bg-slate-950 shadow-md border-b border-slate-800 sticky top-0 z-50";
+                footer.className = "bg-slate-950 border-t border-slate-800 mt-auto";
+                formPanel.className = "lg:col-span-1 bg-slate-950 rounded-2xl shadow-xl border border-slate-800 p-6 h-fit";
+                formTitle.className = "text-lg font-bold text-white mb-5 flex items-center space-x-2";
+                reportCanvas.className = "bg-slate-950 rounded-2xl shadow-xl border border-slate-800 p-8 space-y-6";
+                canvasHeader.className = "flex justify-between items-start border-b border-slate-800 pb-6";
+                canvasTitle.className = "text-2xl font-black text-white tracking-tight";
+                tableWrapper.className = "overflow-hidden border border-slate-800 rounded-xl";
+                metricsTable.className = "min-w-full divide-y divide-slate-800";
+                tableHead.className = "bg-slate-900";
+                logoText.className = "text-xl font-bold tracking-tight text-blue-400 hidden";
+                backLink.className = "inline-flex items-center space-x-1 text-sm font-medium text-slate-400 hover:text-blue-400 transition-colors duration-200";
+                btnTxt.className = "inline-flex items-center space-x-2 px-4 py-2 bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 rounded-lg shadow-sm hover:bg-slate-700 transition-colors cursor-pointer";
+                txtIcon.className = "h-4 w-4 text-slate-400";
+
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                themeText.innerText = "Light Mode";
+                themeBtn.className = "inline-flex items-center space-x-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer";
+
+                formLabels.forEach(el => el.className = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 form-label");
+                formInputs.forEach(el => el.className = "w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all form-input");
+
+                cardCyan.className = "bg-slate-900 border-l-4 border-cyan-500 p-4 rounded-xl shadow-inner";
+                cardEmerald.className = "bg-slate-900 border-l-4 border-emerald-500 p-4 rounded-xl shadow-inner";
+                cardPurple.className = "bg-slate-900 border-l-4 border-purple-500 p-4 rounded-xl shadow-inner";
+                
+                valTexts.forEach(el => el.classList.replace('text-slate-900', 'text-white'));
+                labelMuted.forEach(el => el.classList.replace('text-slate-400', 'text-slate-500'));
+                thTexts.forEach(el => el.className = "px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider th-text");
+                rowLabels.forEach(el => el.className = "text-slate-300 font-medium row-label");
+                centerDashes.forEach(el => el.className = "px-6 py-3.5 text-center text-slate-600 center-dash");
+
+                document.getElementById('valOrders').className = "px-6 py-3.5 text-right font-bold text-white val-bold-text";
+                document.getElementById('valCompleted').className = "px-6 py-3.5 text-right text-emerald-400 font-bold target-green";
+                document.getElementById('valFailed').className = "px-6 py-3.5 text-right text-rose-400 font-bold target-red";
+                document.getElementById('valPending').className = "px-6 py-3.5 text-right text-amber-400 font-bold target-amber";
+                document.getElementById('valComplaints').className = "px-6 py-3.5 text-right text-orange-400 font-bold target-orange";
+                document.getElementById('valResolved').className = "px-6 py-3.5 text-right text-purple-400 font-bold target-purple";
+
+                rowsEven.forEach(el => el.className = "divide-y divide-slate-800 row-even transition-colors hover:bg-slate-900/50");
+                rowsOdd.forEach(el => el.className = "bg-slate-900/20 divide-y divide-slate-800 row-odd transition-colors hover:bg-slate-900/50");
+            }
+        }
+
+        // Data Export Utility Functions
+        function generatePlainTextData() {
+            return `KORRECT LOGISTICS - GENERAL PERFORMANCE REPORT\n==================================================\nReport Date: ${outputs.date.innerText}\nBenchmark Target: 100%\n--------------------------------------------------\nPERFORMANCE SUMMARY METRICS:\nDelivery Rate: ${outputs.deliveryRate.innerText}\nSuccess Rate: ${outputs.successRate.innerText}\nComplaint Resolution Rate: ${outputs.resolutionRate.innerText}\n\nOPERATIONAL BREAKDOWN:\n- Total Orders Assigned: ${outputs.valOrders.innerText}\n- Deliveries Completed: ${outputs.valCompleted.innerText}\n- Failed Deliveries: ${outputs.valFailed.innerText}\n- Pending Deliveries: ${outputs.valPending.innerText}\n- Customer Complaints: ${outputs.valComplaints.innerText}\n- Issues Resolved: ${outputs.valResolved.innerText}\n--------------------------------------------------\nGenerated on: ${new Date().toLocaleString()} via Internal Portal.`;
+        }
+
+        function exportAsText() {
+            const textString = generatePlainTextData();
+            const blob = new Blob([textString], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Korrect_Performance_Report_${inputs.dateElement.value || 'Daily'}.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Native Print Engine Integration (Zero-Freeze execution pipeline)
+        function exportAsPDF() {
+            // Set document title dynamically to act as the generated PDF file name
+            const originalTitle = document.title;
+            const fileSuffix = inputs.dateElement.value || 'Daily';
+            document.title = `Korrect_Performance_Report_${fileSuffix}`;
+            
+            // Execute the system native high-performance print workflow
+            window.print();
+            
+            // Revert tab title smoothly post-handshake
+            document.title = originalTitle;
+        }
+    </script>
+</body>
+</html>
