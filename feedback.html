@@ -6,36 +6,30 @@
     <title>Korrect Logistics - Feedback Manager Daily Assessment</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
         
-        /* Explicit Dark Mode Overrides for absolute reliability across all browsers */
+        /* Explicit Dark Mode Overrides */
         html.dark body {
-            background-color: #020617 !important; /* slate-950 */
-            color: #f8fafc !important; /* slate-50 */
+            background-color: #020617 !important;
+            color: #f8fafc !important;
         }
         html.dark .bg-white {
-            background-color: #0f172a !important; /* slate-900 */
-            border-color: #1e293b !important; /* slate-800 */
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
         }
         html.dark h1, html.dark h2, html.dark h3, html.dark label, html.dark span {
             color: #ffffff !important;
         }
-        /* Specific override for section scores (A to F) badges in dark mode */
-        html.dark [id^="badge-section-"] {
-            background-color: #ffffff !important;
-            color: #1d4ed8 !important; /* blue-700 */
-            font-weight: 700 !important;
-        }
-        html.dark p, html.dark label[for*="task_"] {
-            color: #cbd5e1 !important; /* slate-300 */
+        html.dark p {
+            color: #cbd5e1 !important;
         }
         html.dark input[type="text"], html.dark input[type="number"], html.dark input[type="date"], html.dark textarea {
-            background-color: #1e293b !important; /* slate-800 */
-            border-color: #334155 !important; /* slate-700 */
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
             color: #ffffff !important;
         }
         html.dark input:disabled, html.dark input[readonly] {
@@ -47,17 +41,48 @@
             border-color: #334155 !important;
         }
 
-        /* Custom print styling to ensure the PDF looks flawless and clean */
+        /* High-Performance Print Engine Layout */
         @media print {
-            body, html.dark body { background: white !important; color: black !important; }
-            header, footer, button, .no-print, #assessmentDate, .theme-toggle-btn { display: none !important; }
-            .lg\:sticky { position: relative !important; top: 0 !important; }
-            main { display: block !important; width: 100% !important; padding: 0 !important; }
-            .grid { display: block !important; }
-            .bg-gradient-to-b, .bg-slate-900 { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #e2e8f0; }
-            #checklistScorePercent, #deliveryRate, #successRate, #resolutionRate { color: #1e3a8a !important; }
-            textarea { border: 1px solid #cbd5e1 !important; height: auto !important; }
-            input[type="checkbox"] { -webkit-appearance: checkbox !important; appearance: checkbox !important; }
+            body, html.dark body { 
+                background: white !important; 
+                color: black !important; 
+                font-size: 10px !important; 
+            }
+            header, footer, button, .no-print, .theme-toggle-btn { 
+                display: none !important; 
+            }
+            .lg\:sticky { 
+                position: relative !important; 
+                top: 0 !important; 
+            }
+            main { 
+                display: block !important; 
+                width: 100% !important; 
+                padding: 0 !important; 
+                margin: 0 !important;
+            }
+            .grid { 
+                display: block !important; 
+            }
+            .bg-white {
+                background: transparent !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            #vendorRowsContainer {
+                display: none !important; /* Hide interactive, bulky screen inputs */
+            }
+            .bg-gradient-to-b, .bg-slate-900 { 
+                background: #f8fafc !important; 
+                color: #0f172a !important; 
+                border: 1px solid #cbd5e1; 
+                padding: 0.5rem !important;
+                margin-top: 0.5rem !important;
+            }
+            #aggregatedVendorOrders, #deliveryRate, #successRate, #resolutionRate { 
+                color: #1e3a8a !important; 
+            }
         }
     </style>
 </head>
@@ -98,81 +123,74 @@
         
         <div class="lg:col-span-2 space-y-6">
             
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 transition-all duration-300">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 transition-all duration-300">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Officer / Feedback Manager Name</label>
-                    <input type="text" id="officerName" placeholder="Enter manager's name" class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Officer / Feedback Manager</label>
+                    <input type="text" id="officerName" placeholder="Enter manager's name" class="print:hidden w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                    <span id="printOfficerName" class="hidden print:inline font-semibold text-sm"></span>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Assessment Date</label>
-                    <input type="date" id="assessmentDate" class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm">
+                    <input type="date" id="assessmentDate" class="print:hidden w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                    <span id="printAssessmentDate" class="hidden print:inline font-semibold text-sm"></span>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Orders Recd (Brought Forward)</label>
+                    <input type="number" id="ordersBroughtForward" min="0" value="0" placeholder="0" class="print:hidden w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                    <span id="printOrdersBroughtForward" class="hidden print:inline font-semibold text-sm">0</span>
                 </div>
             </div>
 
-            <form id="checklistForm" class="space-y-6">
-                </form>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden transition-all duration-300">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center no-print">
+                    <h2 class="font-bold text-slate-900 tracking-wide">VENDOR PERFORMANCE TRACKING</h2>
+                    <button type="button" onclick="addVendorRow()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs transition-colors cursor-pointer flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" /></svg>
+                        Add Vendor
+                    </button>
+                </div>
+                
+                <div class="hidden print:block p-4">
+                    <h2 class="font-bold text-slate-900 text-xs uppercase tracking-wider mb-3 font-mono border-b pb-1">Vendor Performance Summary Table</h2>
+                    <table class="w-full border-collapse border border-slate-300 text-[10px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-bold uppercase font-mono">
+                                <th class="border border-slate-300 px-2 py-1.5 text-left">Vendor Profile</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center">Orders Recd</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center">Cust. Avail</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center">Logistics Status</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center">Complaints Info</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-left">Pending Status Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="printTableBody">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div id="vendorRowsContainer" class="p-6 space-y-6 divide-y divide-slate-100">
+                    </div>
+            </div>
 
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3 transition-all duration-300">
                 <h3 class="text-md font-bold text-slate-900 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                     Daily Operations Remarks & Exception Logs
                 </h3>
-                <textarea id="operationalRemarks" rows="4" placeholder="Enter notes on failed deliveries, recurring customer feedback challenges, unassigned tickets, or general daily operational remarks here..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all resize-y"></textarea>
+                <textarea id="operationalRemarks" rows="4" placeholder="Enter notes..." class="print:hidden w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-all resize-y"></textarea>
+                <div id="printRemarks" class="hidden print:block text-xs border-l-2 border-slate-300 pl-3 italic text-slate-700"></div>
             </div>
         </div>
 
         <div class="space-y-6 lg:sticky lg:top-6 h-fit">
             
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 transition-all duration-300">
-                <h3 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
-                    <span>G. DAILY LOGISTICS METRICS</span>
-                    <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded no-print">Inputs Required</span>
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Orders Assigned</label>
-                        <input type="number" id="ordersAssigned" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Deliveries Completed</label>
-                        <input type="number" id="deliveriesCompleted" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Failed Deliveries</label>
-                        <input type="number" id="failedDeliveries" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Pending Deliveries</label>
-                        <input type="number" id="pendingDeliveries" readonly value="0" class="w-full bg-slate-50 px-3 py-1.5 border border-slate-200 rounded-lg text-sm text-center font-semibold text-slate-500 cursor-not-allowed">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Customer Complaints</label>
-                        <input type="number" id="customerComplaints" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Issues Resolved</label>
-                        <input type="number" id="issuesResolved" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center font-semibold">
-                    </div>
-                </div>
-                <div class="mt-4 pt-4 border-t border-slate-100">
-                    <div class="flex justify-between items-center text-sm font-medium text-slate-700">
-                        <span>Total Orders Tracked:</span>
-                        <span id="totalOrdersReceived" class="font-bold text-indigo-600">0</span>
-                    </div>
-                </div>
-            </div>
-
             <div class="bg-gradient-to-b from-slate-900 to-indigo-950 text-white p-6 rounded-2xl shadow-xl space-y-6">
                 <div>
-                    <h3 class="text-md font-semibold tracking-wider text-slate-400 uppercase">Task Execution Performance</h3>
-                    <div class="flex items-baseline gap-2 mt-2">
-                        <span id="checklistScorePercent" class="text-4xl font-extrabold text-emerald-400">0%</span>
-                        <span class="text-xs text-slate-400">/ 100% Benchmark</span>
+                    <h3 class="text-sm font-semibold tracking-wider text-slate-400 uppercase font-mono">Operations Scorecard</h3>
+                    <div class="mt-2 p-3 bg-white/10 rounded-xl border border-white/10 text-center">
+                        <span class="text-xs block text-slate-400 font-medium">Aggregated Received Orders</span>
+                        <span id="aggregatedVendorOrders" class="text-3xl font-extrabold text-emerald-400">0</span>
                     </div>
-                    <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden no-print">
-                        <div id="scoreProgressBar" class="bg-emerald-400 h-2 transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-2 italic">*Complied tasks grant +2 pts, missed tasks deduct -2 pts.</p>
                 </div>
 
                 <hr class="border-slate-800">
@@ -221,11 +239,13 @@
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4 transition-all duration-300">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Feedback Manager Name Verification</label>
-                    <input type="text" id="feedbackManagerNameField" placeholder="Type Manager Name to confirm verification" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="text" id="feedbackManagerNameField" placeholder="Type Manager Name" class="print:hidden w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div class="hidden print:block text-xs font-semibold border-b border-slate-300 pb-1 w-full" id="printManagerVerify"></div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Supervisor Name Verification</label>
-                    <input type="text" id="supervisorNameField" placeholder="Type Supervisor Name for authorization" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="text" id="supervisorNameField" placeholder="Type Supervisor Name" class="print:hidden w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div class="hidden print:block text-xs font-semibold border-b border-slate-300 pb-1 w-full" id="printSupervisorVerify"></div>
                 </div>
             </div>
 
@@ -234,85 +254,13 @@
 
     <footer class="mt-auto bg-slate-900 text-slate-400 text-sm py-6 border-t border-slate-800 text-center">
         <div class="max-w-7xl mx-auto px-4">
-            <p>&copy; 2026 Korrect Logistics. Performance Matrix System | Developed by Abraham Osahon | Internal Control & Audit Department. All Rights Reserved.</p>
+            <p>&copy; 2026 Korrect Logistics. Performance Matrix System | Developed by Abraham Osahon | Internal Contol & Audit Department. All Rights Reserved.</p>
         </div>
     </footer>
 
     <script>
-        // Structural Matrix for Sections A to F
-        const checklistData = [
-            {
-                id: 'A',
-                title: 'A. VENDOR ORDER MANAGEMENT',
-                tasks: [
-                    "Receive and acknowledge new orders from vendors.",
-                    "Verify customer details (name, phone number, address, and order items).",
-                    "Confirm payment status (Paid, Part Payment, or Cash on Delivery).",
-                    "Create and assign ticket/reference number for each order.",
-                    "Enter order details into the logistics tracking system.",
-                    "Notify vendor that order has been received and processing has commenced."
-                ]
-            },
-            {
-                id: 'B',
-                title: 'B. DELIVERY AGENT COORDINATION',
-                tasks: [
-                    "Assign order to the appropriate delivery agent.",
-                    "Confirm delivery agent has received order details.",
-                    "Confirm package pickup from vendor.",
-                    "Monitor delivery progress throughout the day.",
-                    "Follow up with delivery agents on pending deliveries.",
-                    "Escalate delayed or problematic deliveries to Operations Supervisor."
-                ]
-            },
-            {
-                id: 'C',
-                title: 'C. CUSTOMER FOLLOW-UP',
-                tasks: [
-                    "Call customer before delivery where necessary.",
-                    "Confirm customer availability and delivery location.",
-                    "Respond to customer inquiries and complaints promptly.",
-                    "Provide delivery updates to customers.",
-                    "Resolve address, phone number, or location issues.",
-                    "Maintain professional communication at all times."
-                ]
-            },
-            {
-                id: 'D',
-                title: 'D. DELIVERY CONFIRMATION',
-                tasks: [
-                    "Confirm successful delivery with delivery agent.",
-                    "Obtain proof of delivery (signature, OTP, photo, or confirmation).",
-                    "Call customer to confirm receipt of package.",
-                    "Record delivery outcome.",
-                    "Update tracking system accordingly."
-                ]
-            },
-            {
-                id: 'E',
-                title: 'E. VENDOR FEEDBACK',
-                tasks: [
-                    "Inform vendor of successful deliveries.",
-                    "Report failed deliveries immediately.",
-                    "Provide reasons for failed deliveries.",
-                    "Recommend corrective actions where necessary.",
-                    "Share daily delivery status report with vendors."
-                ]
-            },
-            {
-                id: 'F',
-                title: 'F. ISSUE RESOLUTION',
-                tasks: [
-                    "Handle customer complaints professionally.",
-                    "Follow up on returned items.",
-                    "Track rescheduled deliveries.",
-                    "Investigate missing or damaged packages.",
-                    "Ensure all issues are resolved within agreed timelines."
-                ]
-            }
-        ];
+        let rowCount = 0;
 
-        // Fully Fixed Theme Switcher Utility Function targeting Document Root Element
         function toggleTheme() {
             const htmlElement = document.documentElement;
             const moonIcon = document.getElementById('moonIcon');
@@ -334,9 +282,81 @@
             }
         }
 
-        // Initialization Logic
+        // Add a Dynamic Row
+        function addVendorRow() {
+            rowCount++;
+            const container = document.getElementById('vendorRowsContainer');
+            
+            const rowWrapper = document.createElement('div');
+            rowWrapper.id = `vendorRow_${rowCount}`;
+            rowWrapper.className = 'py-4 first:pt-0 group border-b border-slate-100 last:border-b-0';
+            
+            rowWrapper.innerHTML = `
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider font-mono">Vendor Entry #${rowCount}</span>
+                    <button type="button" onclick="removeVendorRow(${rowCount})" class="no-print p-1 text-rose-500 hover:bg-rose-50 rounded transition-colors cursor-pointer" title="Delete Row">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Vendor Name</label>
+                        <input type="text" placeholder="Vendor Profile" class="vendor-name w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Orders Recd</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="vendor-orders w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm text-center font-medium focus:ring-1 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Cust. Avail</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="customer-available w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm text-center font-medium focus:ring-1 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Reason for Pending Status</label>
+                        <input type="text" placeholder="State reason if order is delayed" class="pending-reason w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mt-3 pt-3 border-t border-dashed border-slate-100 font-mono">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Assigned</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="v-assigned w-full px-2 py-1 border border-slate-200 rounded text-xs text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Completed</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="v-completed w-full px-2 py-1 border border-slate-200 rounded text-xs text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Failed</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="v-failed w-full px-2 py-1 border border-slate-200 rounded text-xs text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Pending</label>
+                        <input type="number" value="0" readonly class="v-pending w-full bg-slate-50 px-2 py-1 border border-slate-200 rounded text-xs text-center text-slate-500 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Complaints</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="v-complaints w-full px-2 py-1 border border-slate-200 rounded text-xs text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-tight mb-0.5">Resolved</label>
+                        <input type="number" min="0" value="0" oninput="calculateMetrics()" class="v-resolved w-full px-2 py-1 border border-slate-200 rounded text-xs text-center">
+                    </div>
+                </div>
+            `;
+            container.appendChild(rowWrapper);
+            calculateMetrics();
+        }
+
+        function removeVendorRow(id) {
+            const element = document.getElementById(`vendorRow_${id}`);
+            if (element) {
+                element.remove();
+                calculateMetrics();
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            // Restore chosen system theme preference explicitly
             if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
                 document.getElementById('moonIcon').classList.add('hidden');
@@ -344,138 +364,110 @@
                 document.getElementById('themeText').innerText = "Light Mode";
             }
 
-            // Setup execution date default value
             document.getElementById('assessmentDate').valueAsDate = new Date();
-            
-            const formContainer = document.getElementById('checklistForm');
-            let overallTaskIndex = 1;
+            addVendorRow();
 
-            checklistData.forEach(section => {
-                const sectionCard = document.createElement('div');
-                sectionCard.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden transition-all duration-300';
-                
-                let html = `
-                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
-                        <h2 class="font-bold text-slate-900 tracking-wide">${section.title}</h2>
-                        <span class="text-xs font-semibold px-2 py-1 bg-blue-50 text-blue-700 rounded-md shadow-2xs" id="badge-section-${section.id}">Score: 0%</span>
-                    </div>
-                    <div class="p-6 divide-y divide-slate-100">
-                `;
-
-                section.tasks.forEach((task, index) => {
-                    const taskId = `task_${section.id}_${index}`;
-                    html += `
-                        <div class="py-3.5 flex items-start justify-between gap-4 group">
-                            <label for="${taskId}" class="text-slate-700 text-sm font-medium cursor-pointer flex-grow select-none pt-0.5">
-                                <span class="text-slate-400 font-mono text-xs mr-1">${overallTaskIndex++}.</span> ${task}
-                            </label>
-                            <input type="checkbox" id="${taskId}" name="${taskId}" onchange="calculateMetrics()" 
-                                class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer transition-all shrink-0">
-                        </div>
-                    `;
-                });
-
-                html += `</div>`;
-                sectionCard.innerHTML = html;
-                formContainer.appendChild(sectionCard);
-            });
-
-            // Sync structural listeners for real-time evaluations
-            const inputs = ['ordersAssigned', 'deliveriesCompleted', 'failedDeliveries', 'customerComplaints', 'issuesResolved'];
-            inputs.forEach(id => {
-                document.getElementById(id).addEventListener('input', calculateMetrics);
-            });
-
-            // Initialize synchronization link between header name field and verification card
             document.getElementById('officerName').addEventListener('input', (e) => {
                 document.getElementById('feedbackManagerNameField').value = e.target.value;
+            });
+
+            // Recalculate metrics if brought forward value changes
+            document.getElementById('ordersBroughtForward').addEventListener('input', () => {
+                calculateMetrics();
             });
 
             calculateMetrics();
         });
 
-        // Compute Live Mathematical Formulas
+        // Compute Metrics & Generate HTML Table for PDF
         function calculateMetrics() {
-            let totalPossibleTasks = 0;
-            let netScorePoints = 0;
-
-            checklistData.forEach(section => {
-                let sectionTasksCount = section.tasks.length;
-                let checkedCount = 0;
-
-                section.tasks.forEach((_, index) => {
-                    totalPossibleTasks++;
-                    const checkbox = document.getElementById(`task_${section.id}_${index}`);
-                    if (checkbox && checkbox.checked) {
-                        checkedCount++;
-                        netScorePoints += 2;
-                    } else {
-                        netScorePoints -= 2;
-                    }
-                });
-
-                let totalPossibleSectionPoints = sectionTasksCount * 2;
-                let negativeSectionPointsDeduction = (sectionTasksCount - checkedCount) * 2;
-                let sectionNetPoints = (checkedCount * 2) - negativeSectionPointsDeduction;
+            // Get brought forward total first
+            const broughtForwardValue = parseInt(document.getElementById('ordersBroughtForward').value) || 0;
+            let totalReceived = broughtForwardValue;
+            
+            let totalAssigned = 0;
+            let totalCompleted = 0;
+            let totalFailed = 0;
+            let totalPending = 0;
+            let totalComplaints = 0;
+            let totalResolved = 0;
+            
+            let printTableHTML = '';
+            const rows = document.querySelectorAll('[id^="vendorRow_"]');
+            
+            rows.forEach((row, index) => {
+                const vName = row.querySelector('.vendor-name').value || `Vendor #${index + 1}`;
+                const vOrders = parseInt(row.querySelector('.vendor-orders').value) || 0;
+                const cAvail = parseInt(row.querySelector('.customer-available').value) || 0;
+                const reason = row.querySelector('.pending-reason').value || "-";
                 
-                let sectionPercentage = Math.max(0, Math.round((sectionNetPoints / totalPossibleSectionPoints) * 100));
-                document.getElementById(`badge-section-${section.id}`).innerText = `Score: ${sectionPercentage}%`;
+                const assigned = parseInt(row.querySelector('.v-assigned').value) || 0;
+                const completed = parseInt(row.querySelector('.v-completed').value) || 0;
+                const failed = parseInt(row.querySelector('.v-failed').value) || 0;
+                const complaints = parseInt(row.querySelector('.v-complaints').value) || 0;
+                const resolved = parseInt(row.querySelector('.v-resolved').value) || 0;
+                
+                const rowTracked = completed + failed;
+                const pending = Math.max(0, assigned - rowTracked);
+                row.querySelector('.v-pending').value = pending;
+
+                totalReceived += vOrders;
+                totalAssigned += assigned;
+                totalCompleted += completed;
+                totalFailed += failed;
+                totalPending += pending;
+                totalComplaints += complaints;
+                totalResolved += resolved;
+
+                // Build table row
+                printTableHTML += `
+                    <tr class="border-b border-slate-300">
+                        <td class="border border-slate-300 p-1 font-medium">${vName}</td>
+                        <td class="border border-slate-300 p-1 text-center font-mono">${vOrders}</td>
+                        <td class="border border-slate-300 p-1 text-center font-mono">${cAvail}</td>
+                        <td class="border border-slate-300 p-1 text-center font-mono text-[9px]">
+                            Asg: <strong>${assigned}</strong> | Cmp: <strong class="text-emerald-700">${completed}</strong> | Fail: <strong class="text-rose-700">${failed}</strong> | Pend: <strong class="text-amber-700">${pending}</strong>
+                        </td>
+                        <td class="border border-slate-300 p-1 text-center font-mono text-[9px]">
+                            Cpl: <strong>${complaints}</strong> | Res: <strong class="text-blue-700">${resolved}</strong>
+                        </td>
+                        <td class="border border-slate-300 p-1 text-slate-600">${reason}</td>
+                    </tr>
+                `;
             });
 
-            let maxGlobalScore = totalPossibleTasks * 2;
-            let finalScorePercentage = Math.max(0, Math.round((netScorePoints / maxGlobalScore) * 100));
-            
-            document.getElementById('checklistScorePercent').innerText = `${finalScorePercentage}%`;
-            document.getElementById('scoreProgressBar').style.width = `${finalScorePercentage}%`;
+            document.getElementById('printTableBody').innerHTML = printTableHTML || '<tr><td colspan="6" class="text-center p-4 text-slate-400 font-mono">No Performance Records Logged.</td></tr>';
+            document.getElementById('aggregatedVendorOrders').innerText = totalReceived;
 
-            // Operational Variables
-            const assigned = parseFloat(document.getElementById('ordersAssigned').value) || 0;
-            const completed = parseFloat(document.getElementById('deliveriesCompleted').value) || 0;
-            const failed = parseFloat(document.getElementById('failedDeliveries').value) || 0;
-            const complaints = parseFloat(document.getElementById('customerComplaints').value) || 0;
-            const resolved = parseFloat(document.getElementById('issuesResolved').value) || 0;
+            const totalTracked = totalCompleted + totalFailed;
 
-            document.getElementById('totalOrdersReceived').innerText = completed + failed;
-            document.getElementById('pendingDeliveries').value = Math.max(0, assigned - (completed + failed));
-
-            // Delivery Rate: ((completed + failed) / assigned) * 100
-            let calculatedDeliveryRate = assigned > 0 ? ((completed + failed) / assigned) * 100 : 0;
+            // Compute KPI metrics dynamically
+            let calculatedDeliveryRate = totalAssigned > 0 ? (totalTracked / totalAssigned) * 100 : 0;
             document.getElementById('deliveryRate').innerText = `${Math.min(100, Math.round(calculatedDeliveryRate))}%`;
 
-            // Success Rate: (completed / assigned) * 100
-            let calculatedSuccessRate = assigned > 0 ? (completed / assigned) * 100 : 0;
+            let calculatedSuccessRate = totalAssigned > 0 ? (totalCompleted / totalAssigned) * 100 : 0;
             document.getElementById('successRate').innerText = `${Math.min(100, Math.round(calculatedSuccessRate))}%`;
 
-            // Complaint Resolution Rate: (resolved / complaints) * 100
-            let calculatedResolutionRate = complaints > 0 ? (resolved / complaints) * 100 : 0;
+            let calculatedResolutionRate = totalComplaints > 0 ? (totalResolved / totalComplaints) * 100 : 0;
             document.getElementById('resolutionRate').innerText = `${Math.min(100, Math.round(calculatedResolutionRate))}%`;
         }
 
-        // Export Document Generation Functionality (TEXT)
+        // Export Document as TXT
         function exportToText() {
             const name = document.getElementById('officerName').value || "Not Entered";
+            const broughtForward = document.getElementById('ordersBroughtForward').value || "0";
             const managerVerify = document.getElementById('feedbackManagerNameField').value || "Not Entered";
             const supervisorName = document.getElementById('supervisorNameField').value || "Not Entered";
             const date = document.getElementById('assessmentDate').value || new Date().toLocaleDateString();
-            const remarks = document.getElementById('operationalRemarks').value || "No remarks entered for today's operation shifts.";
+            const remarks = document.getElementById('operationalRemarks').value || "No remarks logged.";
             
             let txt = `========================================================\n`;
             txt += `           KORRECT LOGISTICS - PERFORMANCE REPORT\n`;
             txt += `========================================================\n\n`;
             txt += `OFFICER NAME          : ${name}\n`;
             txt += `ASSESSMENT DATE       : ${date}\n`;
-            txt += `TASK PERFORMANCE SCORE: ${document.getElementById('checklistScorePercent').innerText} (Benchmark 100%)\n\n`;
-            
-            txt += `--------------------------------------------------------\n`;
-            txt += `G. DAILY REPORT LOGISTICS METRICS\n`;
-            txt += `--------------------------------------------------------\n`;
-            txt += `Orders Assigned            : ${document.getElementById('ordersAssigned').value}\n`;
-            txt += `Deliveries Completed       : ${document.getElementById('deliveriesCompleted').value}\n`;
-            txt += `Failed Deliveries          : ${document.getElementById('failedDeliveries').value}\n`;
-            txt += `Pending Deliveries         : ${document.getElementById('pendingDeliveries').value}\n`;
-            txt += `Customer Complaints        : ${document.getElementById('customerComplaints').value}\n`;
-            txt += `Issues Resolved            : ${document.getElementById('issuesResolved').value}\n`;
-            txt += `Total Orders Tracked       : ${document.getElementById('totalOrdersReceived').innerText}\n\n`;
+            txt += `BROUGHT FORWARD ORDERS: ${broughtForward}\n`;
+            txt += `TOTAL AGGREGATED ORDERS FROM VENDORS: ${document.getElementById('aggregatedVendorOrders').innerText}\n\n`;
 
             txt += `--------------------------------------------------------\n`;
             txt += `KEY PERFORMANCE INDICATORS (KPIs) VALUES\n`;
@@ -485,23 +477,35 @@
             txt += `Complaint Resolution Rate  : ${document.getElementById('resolutionRate').innerText}\n\n`;
 
             txt += `--------------------------------------------------------\n`;
+            txt += `VENDOR PERFORMANCE METRIC ENTRIES\n`;
+            txt += `--------------------------------------------------------\n`;
+            
+            const rows = document.querySelectorAll('[id^="vendorRow_"]');
+            rows.forEach((row, idx) => {
+                const vName = row.querySelector('.vendor-name').value || "N/A";
+                const vOrders = row.querySelector('.vendor-orders').value || "0";
+                const cAvail = row.querySelector('.customer-available').value || "0";
+                const reason = row.querySelector('.pending-reason').value || "None Provided";
+                
+                const assigned = row.querySelector('.v-assigned').value || "0";
+                const completed = row.querySelector('.v-completed').value || "0";
+                const failed = row.querySelector('.v-failed').value || "0";
+                const pending = row.querySelector('.v-pending').value || "0";
+                const complaints = row.querySelector('.v-complaints').value || "0";
+                const resolved = row.querySelector('.v-resolved').value || "0";
+                
+                txt += `${idx + 1}. Vendor: ${vName}\n`;
+                txt += `   - Orders Recd: ${vOrders} | Customers Available: ${cAvail}\n`;
+                txt += `   - Metrics -> Assigned: ${assigned} | Completed: ${completed} | Failed: ${failed} | Pending: ${pending} | Complaints: ${complaints} | Resolved: ${resolved}\n`;
+                txt += `   - Pending Reason: ${reason}\n\n`;
+            });
+
+            txt += `--------------------------------------------------------\n`;
             txt += `DAILY OPERATIONS REMARKS\n`;
             txt += `--------------------------------------------------------\n`;
             txt += `${remarks}\n\n`;
 
-            txt += `--------------------------------------------------------\n`;
-            txt += `CHECKLIST TASK RUN-DOWN EXTRACTION\n`;
-            txt += `--------------------------------------------------------\n`;
-            
-            checklistData.forEach(section => {
-                txt += `\n${section.title} (${document.getElementById('badge-section-' + section.id).innerText})\n`;
-                section.tasks.forEach((task, idx) => {
-                    const checked = document.getElementById(`task_${section.id}_${idx}`).checked;
-                    txt += ` [${checked ? 'X' : ' '}] ${task}\n`;
-                });
-            });
-
-            txt += `\n\n========================================================\n`;
+            txt += `========================================================\n`;
             txt += `Feedback Manager Name Verified: ${managerVerify}\n`;
             txt += `Supervisor Name Verified      : ${supervisorName}\n`;
             txt += `========================================================\n`;
@@ -514,8 +518,16 @@
             window.URL.revokeObjectURL(anchor.href);
         }
 
-        // Native High-Quality PDF Generation using Window Print Engine
+        // Prepare View and Print Layout Configuration
         function exportToPDF() {
+            // Populate dynamic values into clean print elements before rendering
+            document.getElementById('printOfficerName').innerText = document.getElementById('officerName').value || "N/A";
+            document.getElementById('printAssessmentDate').innerText = document.getElementById('assessmentDate').value || new Date().toLocaleDateString();
+            document.getElementById('printOrdersBroughtForward').innerText = document.getElementById('ordersBroughtForward').value || "0";
+            document.getElementById('printRemarks').innerText = document.getElementById('operationalRemarks').value || "No daily remarks documented.";
+            document.getElementById('printManagerVerify').innerText = document.getElementById('feedbackManagerNameField').value || "Not Confirmed";
+            document.getElementById('printSupervisorVerify').innerText = document.getElementById('supervisorNameField').value || "Not Signed";
+            
             const date = document.getElementById('assessmentDate').value || new Date().toLocaleDateString();
             const originalTitle = document.title;
             
